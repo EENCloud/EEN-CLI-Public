@@ -1436,72 +1436,406 @@ brivo video archive [COMMAND] [OPTIONS]
 
 ## DESCRIPTION
 
-The `archive` command allows you to manage archives, including listing archives and downloading specific archives.
+The `archive` command allows you to manage archives, including listing archives, downloading specific archives, and deleting archives.
 
 ## COMMANDS
 
-### list
+### add
 
-Get the list of available archives.
+Create a folder in archive.
 
 #### Usage:
 
 ```
-brivo video archive list [options] [general options]
+brivo video archive add [options] [general options]
+```
+
+#### Options:
+
+- `-n, --name [name]`
+  Folder name (required).
+- `--directory [directory]`
+  Parent directory. Defaults to root. A leading `/` is prepended automatically if omitted.
+- `--notes [notes]`
+  Specify notes for the folder.
+
+#### General Options:
+
+- `--call-time`
+  Display API response time.
+- `-d, --debug`
+  Display detailed debug output.
+- `-h, --help`
+  Display help.
+
+#### Examples:
+
+- To create a folder in the root:
+
+```bash
+brivo video archive add --name "My Folder"
+```
+
+- To create a folder inside an existing directory:
+
+```bash
+brivo video archive add --name "Subfolder" --directory "/My Folder"
+```
+
+- To create a folder with notes:
+
+```bash
+brivo video archive add --name "My Folder" --notes "weekly exports"
+```
+
+---
+
+### list
+
+List all files and directories in the archive.
+
+#### Usage:
+
+```
+brivo video archive list [options] [selectors] [general options]
 ```
 
 #### Options:
 
 - `--csv`
   Display details in CSV format.
-- `-D, --detailed`
-  Display detailed archive list.
+- `--json`
+  Display details in JSON format.
+- `-f, --file-name [file name]`
+  Specify the name of the file where the output will be saved.
+- `-g, --google-sheet`
+  Display details in CSV format in Google Sheet.
 - `--header`
   Display column headers in the result.
+- `--include [value1, value2]`
+  Display associated items (supported values: path, type, size, is-shared, share-url, id).
 - `-l, --long`
-  Display archive details, including file name, size, creation date, shared status, and shared path.
-- `-t, --target-directory [target directory]`
-  Specify the directory from which the archive will be retrieved.
+  Display type, size, created timestamp, shared status, share URL, and id.
+
+#### Selectors:
+
+- `--name [name]`
+  Filter by file or directory name.
+- `--directory [directory]`
+  Filter by parent directory (e.g. `/Reports`).
+
+#### General Options:
+
+- `--call-time`
+  Display API response time.
+- `-d, --debug`
+  Display detailed debug output.
+- `-h, --help`
+  Display help.
+- `--prompt`
+  Display user confirmation prompts.
+- `--time`
+  Display time taken to execute the command.
+
+#### Examples:
+
+- To list all files and directories:
+
+```bash
+brivo video archive list
+```
+
+- To list files and directories in CSV format with headers:
+
+```bash
+brivo video archive list --csv --header
+```
+
+Output:
+
+```
+"Path"
+"/Reports/"
+"/Reports/Reports/"
+"/Reports/Reports/video.mp4"
+```
+
+- To list the contents of a directory with extended details:
+
+```bash
+brivo video archive list --directory /Reports/Reports --long --csv --header
+```
+
+Output:
+
+```
+"Path","Type","Size","Created Timestamp","Is Shared","Share URL","Id"
+"/Reports/Reports/video.mp4","video/mp4","4.05 MB","2026-03-09T05:10:48.493Z","no","-","550e8400-e29b-41d4-a716-446655440001"
+```
+
+- To list only selected columns:
+
+```bash
+brivo video archive list --include path,size --csv --header
+```
+
+Output:
+
+```
+"Path","Size"
+"/Reports/Reports/video.mp4","4.05 MB"
+```
+
+- To search for files and directories by name:
+
+```bash
+brivo video archive list --name "video.mp4"
+```
 
 ---
 
-### download
+### delete
 
-Download a specific archive.
+Delete an archive file by name or ID.
 
 #### Usage:
 
 ```
-brivo video archive download <archive> [options] [general options]
+brivo video archive delete [options] [general options]
+```
+
+#### Required Options:
+
+Exactly one of the following options must be provided:
+
+- `-n, --name [name]`
+  specify the name of the archive file to delete.
+- `--id [id]`
+  specify the id of the archive file to delete.
+
+#### General Options:
+
+- `--call-time`
+  display API response time.
+- `-d, --debug`
+  display detailed debug output.
+- `-h, --help`
+  display help.
+- `--prompt`
+  display user confirmation prompts.
+- `--time`
+  display time taken to execute the command.
+
+#### Examples:
+
+- To delete an archive by name:
+
+```bash
+brivo video archive delete --name "video.mp4"
+```
+
+- To delete an archive by id:
+
+```bash
+brivo video archive delete --id 550e8400-e29b-41d4-a716-446655440001
+```
+
+---
+
+### set
+
+Change the settings of archives (files and directories). The changes are applied to archives selected using the filter options.
+
+#### Usage:
+
+```bash
+brivo video archive set <command> [options] [selectors] [general options]
+```
+
+#### Commands:
+
+- `name` rename an archive.
+- `note` set, replace, or remove the note of an archive.
+- `share` enable or disable the public share link of an archive.
+- `password` set or remove the password of the public share link.
+- `expire` set or remove the expiry date of the public share link.
+
+#### Selectors:
+
+- `--id [id1, id2]` filter by archive ids (use `'*'` to apply to all archives).
+- `-n, --name [name]` filter by archive name.
+- `--directory [directory]` filter by parent directory (e.g. /Reports).
+
+#### Common Options:
+
+- `-f, --file-name [file name]` specify the name of the file where the output will be saved.
+- `-g, --google-sheet` display details in csv format in google sheet.
+- `--header` display column headers in the result.
+- `--csv` display details in csv format.
+- `--json` display details in json format.
+
+#### General Options:
+
+- `--prompt` display user confirmation prompts.
+- `-h, --help` display help.
+- `--call-time` display api response time.
+- `-d, --debug` display detailed debug output.
+- `--time` display time taken to execute the command.
+
+#### Notes:
+
+- At least one selector (`--id`, `--name`, or `--directory`) is required.
+- `--id` cannot be combined with `--name` or `--directory`. Use either `--id` or the name/directory filters.
+
+---
+
+### set name
+
+Rename an archive.
+
+#### Usage:
+
+```bash
+brivo video archive set name <newName> [selectors] [general options]
 ```
 
 #### Arguments:
 
-- `<archive>`
-  The name of the archive to download.
+- `<newName>` the new name of the archive.
 
-#### Required Options:
+#### Examples:
 
-- `-t, --target-directory [target-directory]`
-  Specify the name of the directory to save the output.
+- To rename an archive:
+
+```bash
+brivo video archive set name "Updated Archive Name" --name 'cli-test'
+```
+
+---
+
+### set note
+
+Set, replace, or remove the note associated with an archive.
+
+#### Usage:
+
+```bash
+brivo video archive set note <note> [selectors] [general options]
+```
+
+#### Arguments:
+
+- `<note>` the note to set or replace. Provide an empty value (`""`) to remove the note.
+
+#### Examples:
+
+- To set or replace a note:
+
+```bash
+brivo video archive set note "Reviewed by security team" --name 'cli-test'
+```
+
+- To remove the note:
+
+```bash
+brivo video archive set note "" --name 'cli-test'
+```
+
+---
+
+### set share
+
+Enable or disable the public share link of an archive.
+
+#### Usage:
+
+```bash
+brivo video archive set share [options] [selectors] [general options]
+```
 
 #### Options:
 
-- `-o, --overwrite`
-  Specify whether to overwrite already downloaded archive.
+- `--enable` enable public share.
+- `--disable` disable public share.
 
-## EXAMPLES
+#### Examples:
 
-- To list available archives:
+- To enable the public share link:
 
 ```bash
-brivo video archive list --detailed --target-directory /path/to/output/
+brivo video archive set share --enable --name 'cli-test'
 ```
 
-- To download a specific archive:
+- To disable the public share link:
 
 ```bash
-brivo video archive download <archive> --target-directory /path/to/save --overwrite --debug
+brivo video archive set share --disable --name 'cli-test'
+```
+
+#### Notes:
+
+- One of `--enable` or `--disable` must be specified.
+
+---
+
+### set password
+
+Set or remove the password associated with the public share link.
+
+#### Usage:
+
+```bash
+brivo video archive set password [options] [selectors] [general options]
+```
+
+#### Options:
+
+- `--password [value]` set share link password (min 6 characters).
+- `--clear` remove share link password.
+
+#### Examples:
+
+- To set the share password using a prompt:
+
+```bash
+brivo video archive set password --password --name 'cli-test'
+```
+
+- To remove the share password:
+
+```bash
+brivo video archive set password --clear --name 'cli-test'
+```
+
+---
+
+### set expire
+
+Set or remove the expiry date of the public share link.
+
+#### Usage:
+
+```bash
+brivo video archive set expire [options] [selectors] [general options]
+```
+
+#### Options:
+
+- `--expire <expiry-date>` set share link expiry date (YYYYMMDDhhmmss.sss).
+- `--never` set share link to never expire.
+
+#### Examples:
+
+- To set the expiry date of the public share link:
+
+```bash
+brivo video archive set expire --expire 20261231235959.999 --name 'cli-test'
+```
+
+- To remove the expiry date:
+
+```bash
+brivo video archive set expire --never --name 'cli-test'
 ```
 
 ---
@@ -1758,11 +2092,11 @@ brivo video camera list [options] [selectors] [general options]
 - `--header`
   Display column headers in the result.
 - `--html`
-  Generate a chart in an html file.
+  Generate an HTML report with a table and charts.
 - `--include [value1, value2]`
   Display associated items (supported values: esn, camera, bridge-esn, bridge, site, siteid, status, tag).
 - `-l, --long`
-  Display details of camera, including camera name, camera id, bridge id, bridge name, status, site name, site id, timezone, guid, tags, is shared, is direct, ip address, mac address.
+  Display details of camera, including camera name, camera id, bridge id, bridge name, status, site name, site id, timezone, guid, tags, is shared, is direct, ip address, mac address, make, created at.
 - `--shared`
   Display cameras that are shared.
 - `-T, --tree`
@@ -1787,12 +2121,23 @@ brivo video camera list [options] [selectors] [general options]
 - `-t, --tag [tag1, tag2]`
   Filter by tags.
 
+#### Notes:
+
+- `--html` generates a self-contained HTML report: a table you can filter and sort, with charts.
+- The report always shows the full camera details, so `--html` cannot be combined with `--long`, `--include`, `--header`, `--csv`, `--json`, `--google-sheet` or `--tree`.
+
 #### Example
 
 To list all cameras with specific fields in CSV format (with headers):
 
 ```bash
 brivo video camera list --include 'esn,camera,bridge-esn,bridge,site,siteid,status,tag' --header --csv
+```
+
+To save an HTML report of the cameras of one site:
+
+```bash
+brivo video camera list --site 'Test Site - 1' --html -f cameras
 ```
 
 #### Output
@@ -6902,6 +7247,40 @@ brivo video rule add intrusiondetection [options] [general options]
 - `--schedule [schedule]`
   Specify schedule (supported values: workHours, nonWorkHours, fullHours) (defaults to 24 hours).
 
+### tamperdetection
+
+Add tamper detection rule.
+
+#### Usage:
+
+```
+brivo video rule add tamperdetection [options] [general options]
+```
+
+#### Required Options:
+
+- `--name [name]`
+  Specify rule name.
+- `--priority [priority]`
+  Specify priority.
+
+#### Options:
+
+- `--action-id [id1, id2]`
+  Specify action ids.
+- `--action-name [name1, name2]`
+  Specify action names.
+- `--camera [camera1, camera2]`
+  Specify camera names.
+- `--disable`
+  Set the rule status to disabled (enabled by default).
+- `--esn [esn1, esn2]`
+  Specify camera esns.
+- `--notes [notes]`
+  Specify notes.
+- `--schedule [schedule]`
+  Specify schedule (supported values: workHours, nonWorkHours, fullHours) (defaults to 24 hours).
+
 ### loitering
 
 Add loitering rule.
@@ -7734,7 +8113,7 @@ brivo video action list [options] [selectors] [general options]
 - `--name [name1, name2]`
   Filter by action names.
 - `--action-type [type]`
-  Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playSpeakerAudioClip).
+  Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playAudioClip).
 
 ## EXAMPLES
 
@@ -8068,6 +8447,8 @@ playAudioClip action added successfully (id: 233e8083-b6a8-44b9-bd37-1ac2425d227
 failed to add action — Invalid argument: speakerAudioClipId (status: 400)
 ```
 
+**Note:** Cameras given with `--camera-esn` or `--camera-name` must be paired with a speaker. Otherwise the action is not added and the cameras that were not found or have no speaker are listed in the error.
+
 ### sentinel
 
 Add monitor computer system-sentinel action.
@@ -8321,14 +8702,22 @@ brivo video action set [parameter] [value] [options] [selectors] [general option
 
 #### Parameters:
 
-- `bounding-box --enable|--disable`
-  Enable or disable bounding box (supported by: immix).
+- `audio`
+  Set the audio clip (supported by: playAudioClip).
+- `bounding-box`
+  Enable or disable bounding box (use --enable or --disable) (supported by: immix).
+- `camera`
+  Set the cameras the audio plays on (supported by: playAudioClip).
 - `device-id <device-id>`
   Set the device id (supported by: outputPort).
 - `duration <duration>`
   Set the duration in seconds (supported by: outputPort).
 - `email <email>`
   Set the email address (supported by: immix, ebus).
+- `include-device-from-event`
+  Enable or disable playing the audio on the device that triggered the alert (use --enable or --disable) (supported by: playAudioClip).
+- `include-devices-from-rule`
+  Enable or disable playing the audio on the devices targeted by the triggering rule (use --enable or --disable) (supported by: playAudioClip).
 - `max-per-hour <max-per-hour>`
   Set the max per hour (supported by: notification).
 - `name <name>`
@@ -8343,16 +8732,16 @@ brivo video action set [parameter] [value] [options] [selectors] [general option
   Set the port id (supported by: immix, outputPort, ebus).
 - `rearm <rearm>`
   Set the rearm in seconds (supported by: notification).
-- `status --enable|--disable`
-  Enable or disable the action (supported by: all types).
-- `tls --enable|--disable`
-  Enable or disable tls (supported by: immix).
+- `speaker`
+  Set the speakers the audio plays on (supported by: playAudioClip).
+- `status`
+  Enable or disable the action (use --enable or --disable) (supported by: all types).
+- `tls`
+  Enable or disable tls (use --enable or --disable) (supported by: immix).
 - `url <url>`
   Set the url (supported by: immix, sentinel, webhook, zapier, ebus).
-- `user-id <user-id>`
-  Set user ids (supported by: notification, sms).
-- `user-name <user-name>`
-  Set user names (supported by: immix, notification, sms, ebus).
+- `user`
+  Set the users (supported by: immix, notification, sms, ebus).
 
 #### Common Options:
 
@@ -8388,6 +8777,48 @@ brivo video action set [parameter] [value] [options] [selectors] [general option
 - `--disable`
   Disable bounding box.
 
+#### `action set include-device-from-event` Options:
+
+- `--enable`
+  Enable playing the audio on the device that triggered the alert.
+- `--disable`
+  Disable playing the audio on the device that triggered the alert.
+
+#### `action set include-devices-from-rule` Options:
+
+- `--enable`
+  Enable playing the audio on the devices targeted by the triggering rule.
+- `--disable`
+  Disable playing the audio on the devices targeted by the triggering rule.
+
+#### `action set audio` Options:
+
+- `--audio-id [audio id]`
+  Specify the audio clip by id.
+- `--audio-name [audio name]`
+  Specify the audio clip by name.
+
+#### `action set camera` Options:
+
+- `--camera-esn [esn1, esn2]`
+  Specify the cameras by esn.
+- `--camera-name [name1, name2]`
+  Specify the cameras by name.
+
+#### `action set speaker` Options:
+
+- `--speaker-id [id1, id2]`
+  Specify the speakers by id.
+- `--speaker-name [name1, name2]`
+  Specify the speakers by name.
+
+#### `action set user` Options:
+
+- `--user-id [id1, id2]`
+  Specify the users by id (supported by: notification, sms).
+- `--user-name [name1, name2]`
+  Specify the users by name (supported by: immix, notification, sms, ebus).
+
 #### Selectors:
 
 - `--id [id1, id2]`
@@ -8395,7 +8826,7 @@ brivo video action set [parameter] [value] [options] [selectors] [general option
 - `--name [name1, name2]`
   Filter by action names.
 - `--action-type [type]`
-  Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playSpeakerAudioClip).
+  Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playAudioClip).
 
 #### EXAMPLES
 
@@ -8412,14 +8843,31 @@ brivo video action set status --disable --id '76e44752-cc39-4e9f-b65c-9313b961a8
 # Set url for all immix actions
 brivo video action set url 'https://new-url.com' --action-type 'immix'
 
-# Set user ids for a notification action, and export to CSV
-brivo video action set user-id 'ca08f135,ca08f246' --name 'My Notification' --csv --header
+# Set user ids for a notification action and export to CSV
+brivo video action set user --user-id 'ca08f135,ca08f246' --name 'My Notification' --csv --header
 
 # Disable all actions
 brivo video action set status --disable --id '*'
+
+# Change the audio clip of a playAudioClip action by audio clip name
+brivo video action set audio --audio-name 'door chime' --name 'play clip test'
+
+# Change the audio clip of a playAudioClip action by audio clip id
+brivo video action set audio --audio-id 'ab12cd34' --name 'play clip test'
+
+# Replace the cameras a playAudioClip action plays on
+brivo video action set camera --camera-esn '1001abcd,1002abcd' --name 'play clip test'
+
+# Replace the speakers a playAudioClip action plays on
+brivo video action set speaker --speaker-name 'Front Door Speaker' --name 'play clip test'
+
+# Play the audio on the devices targeted by the triggering rule
+brivo video action set include-devices-from-rule --enable --name 'play clip test'
 ```
 
 #### Output
+
+When running an `action set` command with `--csv` and `--header`, the output will be in CSV format and is suitable for scripting and automation.
 
 **Successful Output Example:**
 
@@ -8439,12 +8887,21 @@ Updated action for 0/1 action
 "76e44752-cc39-4e9f-b65c-9313b961a896","zapier update","no","the resource was not found (response status: 404)"
 ```
 
+**Scripting/AI Usage Notes:**
+
+- The first line indicates how many actions were updated successfully.
+- The CSV output can be parsed to check the `"Is Successful"` column for `"yes"` or `"no"`.
+- If an error occurs, the `"Error Reason"` column will contain the error message.
+- This format is ideal for automation: scripts can check for `"yes"`/`"no"` and handle errors accordingly.
+
 #### NOTES:
 
-- Each `action set` command updates exactly one setting. To change multiple settings, run the command once per setting.
-- `--id` and `--name` accept comma-separated values to update multiple actions at once.
 - Use `--id '*'` to apply a setting to all actions. This cannot be combined with other selectors.
-- If a matched action's type does not support the setting being changed (see the `supported by` list for each parameter), that action is reported as failed in the output instead of stopping the whole batch.
+- `action set audio`: `--audio-id` and `--audio-name` options are mutually exclusive.
+- `action set camera`, `action set speaker` and `action set user`: both options can be used together. `camera` and `speaker` replace only their own devices; the audio clip and the other device kind are preserved.
+- `action set include-device-from-event` and `action set include-devices-from-rule` are mutually exclusive: enabling one turns the other off.
+- Cameras given with `--camera-esn` or `--camera-name` must exist and be paired with a speaker; otherwise that action is reported as failed.
+- If an action's type does not support the setting (see the `supported by` list for each parameter), that action is reported as failed in the output.
 
 ---
 
@@ -8463,6 +8920,8 @@ brivo video audioclip [COMMAND] [OPTIONS]
 ## DESCRIPTION
 
 The `audioclip` command allows you to manage audio clips for the account. Audio clips are `.mp3` files that can be played through speakers via actions.
+
+> To download an audio clip file, use [`brivo video download audioclip`](#audioclip).
 
 ## COMMANDS
 
@@ -9374,7 +9833,7 @@ brivo video download [COMMAND] [OPTIONS]
 
 ## DESCRIPTION
 
-The `download` command allows you to export, list, get and delete video downloads, and get previews.
+The `download` command allows you to export, list, get and delete video downloads, get previews, and download audio clips.
 
 #### Usage:
 
@@ -9559,6 +10018,112 @@ brivo video download preview [options] [selectors] [general options]
 - `-t, --tag [tag1, tag2]`
   Filter by tags.
 
+---
+
+### audioclip
+
+Download an audio clip.
+
+#### Usage:
+
+```
+brivo video download audioclip [options] [general options]
+```
+
+#### Options:
+
+- `--directory [directory]`
+  Specify output directory.
+- `-f, --file-name [file-name]`
+  Specify override output file name. If the provided extension does not match the format returned by the server, it is replaced automatically.
+- `--id [id]`
+  Specify id of the audio clip to download. (required if `--name` is not provided)
+- `--name [name]`
+  Specify name of the audio clip to download. (required if `--id` is not provided)
+
+#### General Options:
+
+- `--call-time`
+  Display API response time.
+- `-d, --debug`
+  Display detailed debug output.
+- `-h, --help`
+  Display help.
+- `--prompt`
+  Display user confirmation prompts.
+- `--time`
+  Display time taken to execute the command.
+
+#### Output
+
+**Successful Output Example:**
+
+```text
+downloading audio clip |========================================| 100% | 31.32 KB/31.32 KB
+audio clip downloaded successfully: sample.mp3
+```
+
+**Error Output Example:**
+
+```text
+error: unable to download audio clip: the resource was not found (status: 404)
+```
+
+---
+
+### archive
+
+Download an archive.
+
+#### Usage:
+
+```
+brivo video download archive [options] [general options]
+```
+
+#### Options:
+
+- `--output-directory [output-directory]`
+  Specify the local directory to save the download (default: current directory).
+- `--id [archive-id]`
+  Specify the id of the archive to be downloaded. (required if `--name` is not provided)
+- `--name [archive-name]`
+  Specify the name of the archive to be downloaded. (required if `--id` is not provided)
+- `--archive-directory [archive-directory]`
+  Filter by parent directory in the archive when searching by name.
+- `-f, --file-name [file-name]`
+  Specify override output file name.
+
+#### General Options:
+
+- `--call-time`
+  Display API response time.
+- `-d, --debug`
+  Display detailed debug output.
+- `-h, --help`
+  Display help.
+- `--prompt`
+  Display user confirmation prompts.
+- `--time`
+  Display time taken to execute the command.
+
+#### Output
+
+**Successful Output Example:**
+
+```text
+downloading archive |========================================| 100% | 31.32 MB/31.32 MB
+archive downloaded successfully: sample.mp3
+```
+
+**Error Output Example:**
+
+```text
+error: unable to download archive file: File write error: EACCES: permission denied, open '/Sample.zip'
+```
+
+---
+
 ## EXAMPLES
 
 - To list all videos available for download:
@@ -9601,6 +10166,54 @@ brivo video download preview --bridge-esn 12345 --status 'online' --start-time "
 
 ```bash
 brivo video download video delete video123
+```
+
+- To download an audio clip by ID:
+
+```bash
+brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001
+```
+
+- To download an audio clip by name:
+
+```bash
+brivo video download audioclip --name "Access Denied"
+```
+
+- To download an audio clip to a specific directory:
+
+```bash
+brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001 --directory /path/to/save
+```
+
+- To download an audio clip with a custom file name:
+
+```bash
+brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001 -f "my-clip.mp3"
+```
+
+- To download an archive by id:
+
+```bash
+brivo video download archive --id 550e8400-e29b-41d4-a716-446655440001 --output-directory "/path/to/save"
+```
+
+- To download an archive by name:
+
+```bash
+brivo video download archive --name "Sample File" --output-directory "/path/to/save"
+```
+
+- To download a file inside a specific folder:
+
+```bash
+brivo video download archive --name "video.mp4" --archive-directory "/bundle SFC 2026-05-20" --output-directory "/path/to/save"
+```
+
+- To download an archive with a custom file name:
+
+```bash
+brivo video download archive --id 550e8400-e29b-41d4-a716-446655440001 --output-directory "/path/to/save" -f "my-clip.mp3"
 ```
 
 ---
@@ -11242,8 +11855,12 @@ brivo video perftest historic [options] [selectors] [general options]
   Display column headers in the result.
 - `-l, --length [video length]`
   Specify the video duration for analysis (default: 10s).
+- `--max-speed`
+  Download and decode the video as fast as possible without simulating real-time playback. Use when measuring raw throughput; omit to measure realistic playback experience (default).
 - `-s, --start-time [start time]`
   Specify the start timestamp for analysis.
+- `--type [type]`
+  Specify the video URL type to test (supported values: hls, mp4) (default: hls).
 
 #### Selectors:
 
@@ -11277,7 +11894,9 @@ brivo video perftest historic [options] [selectors] [general options]
   - Time range too short - The provided time range is too small to generate valid timestamps for fetching video assets.
   - Video URL not available for device ID - The system could not retrieve a valid video stream URL for the specified device/camera ID.
   - No video available for the specified duration - No recorded video exists for the requested time range.
+  - No videos available with the specified duration - Videos exist in the time range but none are longer than the requested `--length`.
   - Video failed to load within the estimated time (in seconds) - The video stream did not load within the configured timeout period.
+  - Measurement exceeded max total duration - The ffmpeg stream did not finish within the configured watchdog window; usually indicates a stalled or very slow network path.
 
 ## EXAMPLES
 
@@ -11297,6 +11916,18 @@ brivo video perftest historic --layout "layout1"
 
 ```bash
 brivo video perftest historic --site "site1"
+```
+
+- To test MP4 download performance for a specific camera:
+
+```bash
+brivo video perftest historic --esn "10101462" --type mp4
+```
+
+- To measure raw download throughput (no real-time playback simulation):
+
+```bash
+brivo video perftest historic --esn "10101462" --max-speed
 ```
 
 ## Example
@@ -11350,11 +11981,386 @@ brivo a user list
 
 ## COMMANDS
 
+- `customfield` - manage Brivo Access custom fields
+- `emergencyscenarios` - manage Brivo Access emergency scenarios
 - `group` - manage Brivo Access groups
 - `panel` - manage Brivo Access panels
 - `role` - manage Brivo Access roles
 - `site` - manage Brivo Access sites
 - `user` - manage Brivo Access users
+
+---
+
+## access emergencyscenarios - Manage Brivo Access Emergency Scenarios
+
+## NAME
+
+`access all emergencyscenarios` - manage and interact with Brivo Access emergency scenarios.
+
+## SYNOPSIS
+
+```
+brivo access|a emergencyscenarios [COMMAND] [OPTIONS]
+```
+
+## DESCRIPTION
+
+the `access emergencyscenarios` command allows you to manage Brivo Access emergency scenarios.
+
+### list
+
+list all emergency scenarios.
+
+#### Usage:
+
+```
+brivo access|a emergencyscenarios list [options] [selectors] [general options]
+```
+
+#### Options:
+
+- `--csv`
+  display details in CSV format.
+- `--json`
+  list details in JSON format.
+- `-f, --file-name [file name]`
+  specify the name of the file where the output will be saved.
+- `-g, --google-sheet`
+  display details in CSV format in Google Sheets.
+- `--header`
+  display column headers in the result.
+- `--include [value1, value2]`
+  display only selected fields (replaces default output). Allowed values: `id`, `name`, `issued`.
+- `-l, --long`
+  display additional details including id, issue date, created and updated timestamps, threat level, device ids, and trigger ids.
+
+#### Selectors:
+
+- `--id [id1, id2]`
+  filter by emergency scenario id. Accepts comma-separated values.
+- `--name [name]`
+  filter by emergency scenario name (partial match).
+
+#### General Options:
+
+- `-d, --debug`
+  display detailed debug output.
+- `-p, --prompt`
+  prompt for Google Sheets configuration.
+
+#### Actions:
+
+- If `--long` is specified, display additional columns: Id, ThreatLevel, Device Ids, Trigger Ids, Issue Date, Created, and Updated.
+- If `--include` is specified, display only the selected columns (replaces the default output).
+- If `--csv` is specified, export emergency scenarios in CSV format.
+- If `--google-sheet` is specified, export and upload emergency scenario data to Google Sheets.
+
+## EXAMPLES
+
+- To list all emergency scenarios:
+
+```bash
+brivo access emergencyscenarios list --header --csv
+```
+
+- To list emergency scenarios with full details:
+
+```bash
+brivo a emergencyscenarios list --long --header --csv
+```
+
+- To filter emergency scenarios by id:
+
+```bash
+brivo a emergencyscenarios list --id 12345
+```
+
+- To filter emergency scenarios by name:
+
+```bash
+brivo a emergencyscenarios list --name "fire drill"
+```
+
+- To display selected fields:
+
+```bash
+brivo a emergencyscenarios list --include id,name
+```
+
+---
+
+## access customfield - Manage Brivo Access Custom Fields
+
+## NAME
+
+`access customfield` - manage and interact with Brivo Access custom fields.
+
+## SYNOPSIS
+
+```
+brivo access|a customfield [COMMAND] [OPTIONS]
+```
+
+## DESCRIPTION
+
+The `access customfield` command allows you to manage Brivo Access custom fields.
+
+## COMMANDS
+
+## COMMANDS
+
+### list
+
+List all Brivo Access custom fields.
+
+#### Usage:
+
+```
+brivo access|a customfield list [options] [selectors] [general options]
+```
+
+#### Options:
+
+- `--csv`
+  Display details in CSV format.
+- `--json`
+  List details in JSON format.
+- `-f, --file-name [file name]`
+  Specify the name of the file where the output will be saved.
+- `-g, --google-sheet`
+  Display details in CSV format in Google Sheet.
+- `--header`
+  Display column headers in the result.
+- `--include [value1, value2]`
+  Display only selected fields (replaces default output). Allowed values: `id`, `name`, `type`.
+- `-l, --long`
+  Display additional details including display order and date format.
+
+#### Selectors:
+
+- `--id [id1, id2]`
+  Filter by custom field id. Accepts comma-separated values.
+- `--name [name]`
+  Filter by custom field name (partial match).
+
+#### General Options:
+
+- `-d, --debug`
+  Display detailed debug output.
+- `-p, --prompt`
+  Prompt for Google Sheets configuration.
+
+#### Actions:
+
+- If `--long` is specified, display additional columns: Display Order, Date Format. Date Format is `-` for fields that are not of type date.
+- If `--include` is specified, display only the selected columns (replaces the default output). `--include` and `--long` cannot be used together; specifying both exits with an error.
+- If `--csv` is specified, export custom fields in CSV format.
+- If `--google-sheet` is specified, export and upload custom field data to Google Sheets.
+
+## EXAMPLES
+
+- To list all custom fields:
+
+```bash
+brivo access customfield list --header --csv
+```
+
+#### Output
+
+```csv
+"Id","Name","Type"
+"927516","Job Title","text"
+"925983","Floor Number","number"
+"927544","Training Completion","date"
+"927542","Employee Number","number"
+"925984","Department","text"
+"925985","Onboarding Date","date"
+```
+
+- To list custom fields with full details (display order and date format):
+
+```bash
+brivo a customfield list --long --header --csv
+```
+
+#### Output
+
+```csv
+"Id","Name","Type","Display Order","Date Format"
+"927516","Job Title","text","1","-"
+"925983","Floor Number","number","2","-"
+"927544","Training Completion","date","3","MM/dd/yyyy"
+"927542","Employee Number","number","4","-"
+"925984","Department","text","5","-"
+"925985","Onboarding Date","date","6","MM/dd/yyyy"
+```
+
+- To filter custom fields by id:
+
+```bash
+brivo a customfield list --id 927544,925985 --header --csv
+```
+
+#### Output
+
+```csv
+"Id","Name","Type"
+"927544","Training Completion","date"
+"925985","Onboarding Date","date"
+```
+
+- To filter custom fields by name (partial, case-insensitive match):
+
+```bash
+brivo a customfield list --name "number" --header --csv
+```
+
+#### Output
+
+```csv
+"Id","Name","Type"
+"925983","Floor Number","number"
+"927542","Employee Number","number"
+```
+
+- To display only specific fields:
+
+```bash
+brivo a customfield list --include id,name --header --csv
+```
+
+#### Output
+
+```csv
+"Id","Name"
+"927516","Job Title"
+"925983","Floor Number"
+"927544","Training Completion"
+"927542","Employee Number"
+"925984","Department"
+"925985","Onboarding Date"
+```
+
+- To export custom fields to a file:
+
+```bash
+brivo a customfield list --csv --header -f access-customfields.csv
+```
+
+### add
+
+Add a new Brivo Access custom field.
+
+#### Usage:
+
+```
+brivo access|a customfield add [options] [general options]
+```
+
+#### Required Options:
+
+- `--name [name]`
+  Specify the custom field name.
+- `--type [type]`
+  Specify the custom field type. Supported values: `text`, `number`, `date`.
+
+#### Options:
+
+- `--date-format [date-format]`
+  Specify the date format. Only valid with `--type date`. Supported values: `MM/dd/yyyy`, `dd/MM/yyyy`, `MM-dd-yyyy`. Default: `MM/dd/yyyy`.
+- `--order [order]`
+  Specify the display position of the custom field.
+
+#### EXAMPLES
+
+- To add a text field:
+
+```bash
+brivo a customfield add --name "Department" --type text --order 2
+```
+
+- To add a number field:
+
+```bash
+brivo a customfield add --name "Floor Number" --type number --order 1
+```
+
+- To add a date field with a specific format:
+
+```bash
+brivo a customfield add --name "Onboarding Date" --type date --date-format "dd/MM/yyyy"
+```
+
+- To add a date field using the default format (`MM/dd/yyyy`):
+
+```bash
+brivo a customfield add --name "Contract End" --type date
+```
+
+#### Output
+
+**Successful Output Example:**
+
+```text
+successfully added the brivo access custom field: Department (id: 925984)
+```
+
+**Error Output Example:**
+
+```text
+error: invalid date format found. supported values: MM/dd/yyyy, dd/MM/yyyy, MM-dd-yyyy
+```
+
+---
+
+### delete
+
+Delete a Brivo Access custom field.
+
+#### Usage:
+
+```
+brivo access|a customfield delete [options] [general options]
+```
+
+#### Options:
+
+- `--id [id]`
+  Specify the id of the custom field to delete.
+- `--name [name]`
+  Specify the exact name of the custom field to delete
+
+#### Notes:
+
+- Either `--id` or `--name` is required, and they cannot be used together.
+
+#### EXAMPLES
+
+- To delete a custom field by id:
+
+```bash
+brivo a customfield delete --id 925985
+```
+
+- To delete a custom field by name:
+
+```bash
+brivo a customfield delete --name "Department"
+```
+
+#### Output
+
+**Successful Output Example:**
+
+```text
+successfully deleted the brivo access custom field: Department (925985)
+```
+
+**Error Output Example:**
+
+```text
+error: multiple brivo access custom fields found with the same name, please use the id option
+```
 
 ---
 
@@ -11908,7 +12914,7 @@ brivo access|a user list [options] [selectors] [general options]
 - `--header`
   Display column headers in the result.
 - `-l, --long`
-  Display details of users, including id, suspended status, phone numbers and group ids.
+  Display details of users, including id, suspended status, phone numbers, group ids and custom fields.
 
 #### Selectors:
 
@@ -11935,7 +12941,7 @@ brivo access user list --header --csv
 "Kavya","-","KS","-","-"
 ```
 
-- To list all users with full details:
+- To list all users with full details, including custom fields:
 
 ```bash
 brivo a user list --long --header --csv
@@ -11944,9 +12950,9 @@ brivo a user list --long --header --csv
 #### Output
 
 ```csv
-"first name","middle name","last name","emails","groups","id","is suspended","phone numbers","group id"
-"John","-","Doe","work: user@example.com","Staff","4831201","no","work: 5551234567","1001"
-"Kavya","-","KS","-","-","4831202","yes","-","-"
+"first name","middle name","last name","emails","groups","id","is suspended","phone numbers","group id","Department","Employee Code"
+"John","-","Doe","work: user@example.com","Staff","4831201","no","work: 5551234567","1001","Security","E-1042"
+"Kavya","-","KS","-","-","4831202","yes","-","-","-","-"
 ```
 
 - To search users by first name:
@@ -11966,6 +12972,14 @@ brivo a user list --id 4831201,4831202
 ```bash
 brivo a user list --csv -f access-users.csv
 ```
+
+### Note:
+
+- Custom fields are displayed only when `--long` is used.
+- Each unique custom field appears as a separate column.
+- Missing custom field values are displayed as `-`
+
+---
 
 ### set
 
@@ -12011,6 +13025,8 @@ brivo access|a user set [parameter] [value] [options] [selectors] [general optio
   Assign to group by id.
 - `group-name <group-name>`
   Assign to group by name.
+- `custom-field <value>`
+  Update a custom field value by field id or name.
 
 #### Common Options:
 
@@ -12054,6 +13070,12 @@ brivo a user set mobile-phone '5551234567' --id 4831201
 
 # Replace a user's groups with just "Admin"
 brivo a user set group-name 'Admin' --id 4831201
+
+# Update a custom field by field id
+brivo a user set custom-field '2345' --field-id 925426 --id 83236832
+
+# Update a custom field by field name
+brivo a user set custom-field '2345' --field-name 'Employee ID' --id 83236832
 ```
 
 #### Output
@@ -12077,6 +13099,7 @@ brivo a user set group-name 'Admin' --id 4831201
 - Email/phone parameters (`work-email`, `home-email`, `mobile-email`, `other-email`, `work-phone`,
   `home-phone`, `mobile-phone`, `other-phone`) replace only the addresses/numbers of that specific type - other types (e.g. setting `home-email` doesn't affect `work-email`) are left untouched. Each parameter accepts a comma-separated list to set multiple addresses/numbers of that type at once.
 - `group-id`/`group-name` replace group membership: the user ends up in exactly the specified group(s), and any existing group memberships not specified are removed.
+- `custom-field` requires either `--field-id` or `--field-name` to identify which custom field to update.
 - `--id '*'` cannot be combined with `--first-name` or `--last-name`.
 
 ---
