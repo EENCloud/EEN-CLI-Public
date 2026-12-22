@@ -1136,57 +1136,315 @@ Filter by customer id.</li>
 <pre><code>brivo video archive [COMMAND] [OPTIONS]
 </code></pre>
 <h2>DESCRIPTION</h2>
-<p>The <code>archive</code> command allows you to manage archives, including listing archives and downloading specific archives.</p>
+<p>The <code>archive</code> command allows you to manage archives, including listing archives, downloading specific archives, and deleting archives.</p>
 <h2>COMMANDS</h2>
-<h3>list</h3>
-<p>Get the list of available archives.</p>
+<h3>add</h3>
+<p>Create a folder in archive.</p>
 <h4>Usage:</h4>
-<pre><code>brivo video archive list [options] [general options]
+<pre><code>brivo video archive add [options] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>-n, --name [name]</code>
+Folder name (required).</li>
+<li><code>--directory [directory]</code>
+Parent directory. Defaults to root. A leading <code>/</code> is prepended automatically if omitted.</li>
+<li><code>--notes [notes]</code>
+Specify notes for the folder.</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--call-time</code>
+Display API response time.</li>
+<li><code>-d, --debug</code>
+Display detailed debug output.</li>
+<li><code>-h, --help</code>
+Display help.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To create a folder in the root:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive add --name &quot;My Folder&quot;
+</code></pre>
+<ul>
+<li>To create a folder inside an existing directory:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive add --name &quot;Subfolder&quot; --directory &quot;/My Folder&quot;
+</code></pre>
+<ul>
+<li>To create a folder with notes:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive add --name &quot;My Folder&quot; --notes &quot;weekly exports&quot;
+</code></pre>
+<hr>
+<h3>list</h3>
+<p>List all files and directories in the archive.</p>
+<h4>Usage:</h4>
+<pre><code>brivo video archive list [options] [selectors] [general options]
 </code></pre>
 <h4>Options:</h4>
 <ul>
 <li><code>--csv</code>
 Display details in CSV format.</li>
-<li><code>-D, --detailed</code>
-Display detailed archive list.</li>
+<li><code>--json</code>
+Display details in JSON format.</li>
+<li><code>-f, --file-name [file name]</code>
+Specify the name of the file where the output will be saved.</li>
+<li><code>-g, --google-sheet</code>
+Display details in CSV format in Google Sheet.</li>
 <li><code>--header</code>
 Display column headers in the result.</li>
+<li><code>--include [value1, value2]</code>
+Display associated items (supported values: path, type, size, is-shared, share-url, id).</li>
 <li><code>-l, --long</code>
-Display archive details, including file name, size, creation date, shared status, and shared path.</li>
-<li><code>-t, --target-directory [target directory]</code>
-Specify the directory from which the archive will be retrieved.</li>
+Display type, size, created timestamp, shared status, share URL, and id.</li>
+</ul>
+<h4>Selectors:</h4>
+<ul>
+<li><code>--name [name]</code>
+Filter by file or directory name.</li>
+<li><code>--directory [directory]</code>
+Filter by parent directory (e.g. <code>/Reports</code>).</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--call-time</code>
+Display API response time.</li>
+<li><code>-d, --debug</code>
+Display detailed debug output.</li>
+<li><code>-h, --help</code>
+Display help.</li>
+<li><code>--prompt</code>
+Display user confirmation prompts.</li>
+<li><code>--time</code>
+Display time taken to execute the command.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To list all files and directories:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive list
+</code></pre>
+<ul>
+<li>To list files and directories in CSV format with headers:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive list --csv --header
+</code></pre>
+<p>Output:</p>
+<pre><code>&quot;Path&quot;
+&quot;/Reports/&quot;
+&quot;/Reports/Reports/&quot;
+&quot;/Reports/Reports/video.mp4&quot;
+</code></pre>
+<ul>
+<li>To list the contents of a directory with extended details:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive list --directory /Reports/Reports --long --csv --header
+</code></pre>
+<p>Output:</p>
+<pre><code>&quot;Path&quot;,&quot;Type&quot;,&quot;Size&quot;,&quot;Created Timestamp&quot;,&quot;Is Shared&quot;,&quot;Share URL&quot;,&quot;Id&quot;
+&quot;/Reports/Reports/video.mp4&quot;,&quot;video/mp4&quot;,&quot;4.05 MB&quot;,&quot;2026-03-09T05:10:48.493Z&quot;,&quot;no&quot;,&quot;-&quot;,&quot;550e8400-e29b-41d4-a716-446655440001&quot;
+</code></pre>
+<ul>
+<li>To list only selected columns:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive list --include path,size --csv --header
+</code></pre>
+<p>Output:</p>
+<pre><code>&quot;Path&quot;,&quot;Size&quot;
+&quot;/Reports/Reports/video.mp4&quot;,&quot;4.05 MB&quot;
+</code></pre>
+<ul>
+<li>To search for files and directories by name:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive list --name &quot;video.mp4&quot;
+</code></pre>
+<hr>
+<h3>delete</h3>
+<p>Delete an archive file by name or ID.</p>
+<h4>Usage:</h4>
+<pre><code>brivo video archive delete [options] [general options]
+</code></pre>
+<h4>Required Options:</h4>
+<p>Exactly one of the following options must be provided:</p>
+<ul>
+<li><code>-n, --name [name]</code>
+specify the name of the archive file to delete.</li>
+<li><code>--id [id]</code>
+specify the id of the archive file to delete.</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--call-time</code>
+display API response time.</li>
+<li><code>-d, --debug</code>
+display detailed debug output.</li>
+<li><code>-h, --help</code>
+display help.</li>
+<li><code>--prompt</code>
+display user confirmation prompts.</li>
+<li><code>--time</code>
+display time taken to execute the command.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To delete an archive by name:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive delete --name &quot;video.mp4&quot;
+</code></pre>
+<ul>
+<li>To delete an archive by id:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive delete --id 550e8400-e29b-41d4-a716-446655440001
+</code></pre>
+<hr>
+<h3>set</h3>
+<p>Change the settings of archives (files and directories). The changes are applied to archives selected using the filter options.</p>
+<h4>Usage:</h4>
+<pre><code class="language-bash">brivo video archive set &lt;command&gt; [options] [selectors] [general options]
+</code></pre>
+<h4>Commands:</h4>
+<ul>
+<li><code>name</code> rename an archive.</li>
+<li><code>note</code> set, replace, or remove the note of an archive.</li>
+<li><code>share</code> enable or disable the public share link of an archive.</li>
+<li><code>password</code> set or remove the password of the public share link.</li>
+<li><code>expire</code> set or remove the expiry date of the public share link.</li>
+</ul>
+<h4>Selectors:</h4>
+<ul>
+<li><code>--id [id1, id2]</code> filter by archive ids (use <code>'*'</code> to apply to all archives).</li>
+<li><code>-n, --name [name]</code> filter by archive name.</li>
+<li><code>--directory [directory]</code> filter by parent directory (e.g. /Reports).</li>
+</ul>
+<h4>Common Options:</h4>
+<ul>
+<li><code>-f, --file-name [file name]</code> specify the name of the file where the output will be saved.</li>
+<li><code>-g, --google-sheet</code> display details in csv format in google sheet.</li>
+<li><code>--header</code> display column headers in the result.</li>
+<li><code>--csv</code> display details in csv format.</li>
+<li><code>--json</code> display details in json format.</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--prompt</code> display user confirmation prompts.</li>
+<li><code>-h, --help</code> display help.</li>
+<li><code>--call-time</code> display api response time.</li>
+<li><code>-d, --debug</code> display detailed debug output.</li>
+<li><code>--time</code> display time taken to execute the command.</li>
+</ul>
+<h4>Notes:</h4>
+<ul>
+<li>At least one selector (<code>--id</code>, <code>--name</code>, or <code>--directory</code>) is required.</li>
+<li><code>--id</code> cannot be combined with <code>--name</code> or <code>--directory</code>. Use either <code>--id</code> or the name/directory filters.</li>
 </ul>
 <hr>
-<h3>download</h3>
-<p>Download a specific archive.</p>
+<h3>set name</h3>
+<p>Rename an archive.</p>
 <h4>Usage:</h4>
-<pre><code>brivo video archive download &lt;archive&gt; [options] [general options]
+<pre><code class="language-bash">brivo video archive set name &lt;newName&gt; [selectors] [general options]
 </code></pre>
 <h4>Arguments:</h4>
 <ul>
-<li><code>&lt;archive&gt;</code>
-The name of the archive to download.</li>
+<li><code>&lt;newName&gt;</code> the new name of the archive.</li>
 </ul>
-<h4>Required Options:</h4>
+<h4>Examples:</h4>
 <ul>
-<li><code>-t, --target-directory [target-directory]</code>
-Specify the name of the directory to save the output.</li>
+<li>To rename an archive:</li>
 </ul>
-<h4>Options:</h4>
+<pre><code class="language-bash">brivo video archive set name &quot;Updated Archive Name&quot; --name 'cli-test'
+</code></pre>
+<hr>
+<h3>set note</h3>
+<p>Set, replace, or remove the note associated with an archive.</p>
+<h4>Usage:</h4>
+<pre><code class="language-bash">brivo video archive set note &lt;note&gt; [selectors] [general options]
+</code></pre>
+<h4>Arguments:</h4>
 <ul>
-<li><code>-o, --overwrite</code>
-Specify whether to overwrite already downloaded archive.</li>
+<li><code>&lt;note&gt;</code> the note to set or replace. Provide an empty value (<code>&quot;&quot;</code>) to remove the note.</li>
 </ul>
-<h2>EXAMPLES</h2>
+<h4>Examples:</h4>
 <ul>
-<li>To list available archives:</li>
+<li>To set or replace a note:</li>
 </ul>
-<pre><code class="language-bash">brivo video archive list --detailed --target-directory /path/to/output/
+<pre><code class="language-bash">brivo video archive set note &quot;Reviewed by security team&quot; --name 'cli-test'
 </code></pre>
 <ul>
-<li>To download a specific archive:</li>
+<li>To remove the note:</li>
 </ul>
-<pre><code class="language-bash">brivo video archive download &lt;archive&gt; --target-directory /path/to/save --overwrite --debug
+<pre><code class="language-bash">brivo video archive set note &quot;&quot; --name 'cli-test'
+</code></pre>
+<hr>
+<h3>set share</h3>
+<p>Enable or disable the public share link of an archive.</p>
+<h4>Usage:</h4>
+<pre><code class="language-bash">brivo video archive set share [options] [selectors] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>--enable</code> enable public share.</li>
+<li><code>--disable</code> disable public share.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To enable the public share link:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set share --enable --name 'cli-test'
+</code></pre>
+<ul>
+<li>To disable the public share link:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set share --disable --name 'cli-test'
+</code></pre>
+<h4>Notes:</h4>
+<ul>
+<li>One of <code>--enable</code> or <code>--disable</code> must be specified.</li>
+</ul>
+<hr>
+<h3>set password</h3>
+<p>Set or remove the password associated with the public share link.</p>
+<h4>Usage:</h4>
+<pre><code class="language-bash">brivo video archive set password [options] [selectors] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>--password [value]</code> set share link password (min 6 characters).</li>
+<li><code>--clear</code> remove share link password.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To set the share password using a prompt:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set password --password --name 'cli-test'
+</code></pre>
+<ul>
+<li>To remove the share password:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set password --clear --name 'cli-test'
+</code></pre>
+<hr>
+<h3>set expire</h3>
+<p>Set or remove the expiry date of the public share link.</p>
+<h4>Usage:</h4>
+<pre><code class="language-bash">brivo video archive set expire [options] [selectors] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>--expire &lt;expiry-date&gt;</code> set share link expiry date (YYYYMMDDhhmmss.sss).</li>
+<li><code>--never</code> set share link to never expire.</li>
+</ul>
+<h4>Examples:</h4>
+<ul>
+<li>To set the expiry date of the public share link:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set expire --expire 20261231235959.999 --name 'cli-test'
+</code></pre>
+<ul>
+<li>To remove the expiry date:</li>
+</ul>
+<pre><code class="language-bash">brivo video archive set expire --never --name 'cli-test'
 </code></pre>
 <hr>
 <h1>auditlog - Manage Audit logs</h1>
@@ -1371,11 +1629,11 @@ Display details in CSV format in google sheet.</li>
 <li><code>--header</code>
 Display column headers in the result.</li>
 <li><code>--html</code>
-Generate a chart in an html file.</li>
+Generate an HTML report with a table and charts.</li>
 <li><code>--include [value1, value2]</code>
 Display associated items (supported values: esn, camera, bridge-esn, bridge, site, siteid, status, tag).</li>
 <li><code>-l, --long</code>
-Display details of camera, including camera name, camera id, bridge id, bridge name, status, site name, site id, timezone, guid, tags, is shared, is direct, ip address, mac address.</li>
+Display details of camera, including camera name, camera id, bridge id, bridge name, status, site name, site id, timezone, guid, tags, is shared, is direct, ip address, mac address, make, created at.</li>
 <li><code>--shared</code>
 Display cameras that are shared.</li>
 <li><code>-T, --tree</code>
@@ -1400,9 +1658,17 @@ Filter by camera status.</li>
 <li><code>-t, --tag [tag1, tag2]</code>
 Filter by tags.</li>
 </ul>
+<h4>Notes:</h4>
+<ul>
+<li><code>--html</code> generates a self-contained HTML report: a table you can filter and sort, with charts.</li>
+<li>The report always shows the full camera details, so <code>--html</code> cannot be combined with <code>--long</code>, <code>--include</code>, <code>--header</code>, <code>--csv</code>, <code>--json</code>, <code>--google-sheet</code> or <code>--tree</code>.</li>
+</ul>
 <h4>Example</h4>
 <p>To list all cameras with specific fields in CSV format (with headers):</p>
 <pre><code class="language-bash">brivo video camera list --include 'esn,camera,bridge-esn,bridge,site,siteid,status,tag' --header --csv
+</code></pre>
+<p>To save an HTML report of the cameras of one site:</p>
+<pre><code class="language-bash">brivo video camera list --site 'Test Site - 1' --html -f cameras
 </code></pre>
 <h4>Output</h4>
 <pre><code class="language-csv">&quot;camera id&quot;,&quot;camera name&quot;,&quot;bridge id&quot;,&quot;bridge name&quot;,&quot;site id&quot;,&quot;site name&quot;,&quot;status&quot;,&quot;tags&quot;
@@ -5504,6 +5770,35 @@ Specify notes.</li>
 <li><code>--schedule [schedule]</code>
 Specify schedule (supported values: workHours, nonWorkHours, fullHours) (defaults to 24 hours).</li>
 </ul>
+<h3>tamperdetection</h3>
+<p>Add tamper detection rule.</p>
+<h4>Usage:</h4>
+<pre><code>brivo video rule add tamperdetection [options] [general options]
+</code></pre>
+<h4>Required Options:</h4>
+<ul>
+<li><code>--name [name]</code>
+Specify rule name.</li>
+<li><code>--priority [priority]</code>
+Specify priority.</li>
+</ul>
+<h4>Options:</h4>
+<ul>
+<li><code>--action-id [id1, id2]</code>
+Specify action ids.</li>
+<li><code>--action-name [name1, name2]</code>
+Specify action names.</li>
+<li><code>--camera [camera1, camera2]</code>
+Specify camera names.</li>
+<li><code>--disable</code>
+Set the rule status to disabled (enabled by default).</li>
+<li><code>--esn [esn1, esn2]</code>
+Specify camera esns.</li>
+<li><code>--notes [notes]</code>
+Specify notes.</li>
+<li><code>--schedule [schedule]</code>
+Specify schedule (supported values: workHours, nonWorkHours, fullHours) (defaults to 24 hours).</li>
+</ul>
 <h3>loitering</h3>
 <p>Add loitering rule.</p>
 <h4>Usage:</h4>
@@ -6221,7 +6516,7 @@ Filter by action ids.</li>
 <li><code>--name [name1, name2]</code>
 Filter by action names.</li>
 <li><code>--action-type [type]</code>
-Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playSpeakerAudioClip).</li>
+Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playAudioClip).</li>
 </ul>
 <h2>EXAMPLES</h2>
 <ul>
@@ -6466,6 +6761,7 @@ Specify speaker names to play the audio.</li>
 <p><strong>Error Output Example:</strong></p>
 <pre><code class="language-text">failed to add action — Invalid argument: speakerAudioClipId (status: 400)
 </code></pre>
+<p><strong>Note:</strong> Cameras given with <code>--camera-esn</code> or <code>--camera-name</code> must be paired with a speaker. Otherwise the action is not added and the cameras that were not found or have no speaker are listed in the error.</p>
 <h3>sentinel</h3>
 <p>Add monitor computer system-sentinel action.</p>
 <h4>Usage:</h4>
@@ -6639,14 +6935,22 @@ You can use selectors (like <code>--id</code>, <code>--name</code>, <code>--acti
 </code></pre>
 <h4>Parameters:</h4>
 <ul>
-<li><code>bounding-box --enable|--disable</code>
-Enable or disable bounding box (supported by: immix).</li>
+<li><code>audio</code>
+Set the audio clip (supported by: playAudioClip).</li>
+<li><code>bounding-box</code>
+Enable or disable bounding box (use --enable or --disable) (supported by: immix).</li>
+<li><code>camera</code>
+Set the cameras the audio plays on (supported by: playAudioClip).</li>
 <li><code>device-id &lt;device-id&gt;</code>
 Set the device id (supported by: outputPort).</li>
 <li><code>duration &lt;duration&gt;</code>
 Set the duration in seconds (supported by: outputPort).</li>
 <li><code>email &lt;email&gt;</code>
 Set the email address (supported by: immix, ebus).</li>
+<li><code>include-device-from-event</code>
+Enable or disable playing the audio on the device that triggered the alert (use --enable or --disable) (supported by: playAudioClip).</li>
+<li><code>include-devices-from-rule</code>
+Enable or disable playing the audio on the devices targeted by the triggering rule (use --enable or --disable) (supported by: playAudioClip).</li>
 <li><code>max-per-hour &lt;max-per-hour&gt;</code>
 Set the max per hour (supported by: notification).</li>
 <li><code>name &lt;name&gt;</code>
@@ -6661,16 +6965,16 @@ Set the password (supported by: immix, ebus).</li>
 Set the port id (supported by: immix, outputPort, ebus).</li>
 <li><code>rearm &lt;rearm&gt;</code>
 Set the rearm in seconds (supported by: notification).</li>
-<li><code>status --enable|--disable</code>
-Enable or disable the action (supported by: all types).</li>
-<li><code>tls --enable|--disable</code>
-Enable or disable tls (supported by: immix).</li>
+<li><code>speaker</code>
+Set the speakers the audio plays on (supported by: playAudioClip).</li>
+<li><code>status</code>
+Enable or disable the action (use --enable or --disable) (supported by: all types).</li>
+<li><code>tls</code>
+Enable or disable tls (use --enable or --disable) (supported by: immix).</li>
 <li><code>url &lt;url&gt;</code>
 Set the url (supported by: immix, sentinel, webhook, zapier, ebus).</li>
-<li><code>user-id &lt;user-id&gt;</code>
-Set user ids (supported by: notification, sms).</li>
-<li><code>user-name &lt;user-name&gt;</code>
-Set user names (supported by: immix, notification, sms, ebus).</li>
+<li><code>user</code>
+Set the users (supported by: immix, notification, sms, ebus).</li>
 </ul>
 <h4>Common Options:</h4>
 <ul>
@@ -6706,6 +7010,48 @@ Enable bounding box.</li>
 <li><code>--disable</code>
 Disable bounding box.</li>
 </ul>
+<h4><code>action set include-device-from-event</code> Options:</h4>
+<ul>
+<li><code>--enable</code>
+Enable playing the audio on the device that triggered the alert.</li>
+<li><code>--disable</code>
+Disable playing the audio on the device that triggered the alert.</li>
+</ul>
+<h4><code>action set include-devices-from-rule</code> Options:</h4>
+<ul>
+<li><code>--enable</code>
+Enable playing the audio on the devices targeted by the triggering rule.</li>
+<li><code>--disable</code>
+Disable playing the audio on the devices targeted by the triggering rule.</li>
+</ul>
+<h4><code>action set audio</code> Options:</h4>
+<ul>
+<li><code>--audio-id [audio id]</code>
+Specify the audio clip by id.</li>
+<li><code>--audio-name [audio name]</code>
+Specify the audio clip by name.</li>
+</ul>
+<h4><code>action set camera</code> Options:</h4>
+<ul>
+<li><code>--camera-esn [esn1, esn2]</code>
+Specify the cameras by esn.</li>
+<li><code>--camera-name [name1, name2]</code>
+Specify the cameras by name.</li>
+</ul>
+<h4><code>action set speaker</code> Options:</h4>
+<ul>
+<li><code>--speaker-id [id1, id2]</code>
+Specify the speakers by id.</li>
+<li><code>--speaker-name [name1, name2]</code>
+Specify the speakers by name.</li>
+</ul>
+<h4><code>action set user</code> Options:</h4>
+<ul>
+<li><code>--user-id [id1, id2]</code>
+Specify the users by id (supported by: notification, sms).</li>
+<li><code>--user-name [name1, name2]</code>
+Specify the users by name (supported by: immix, notification, sms, ebus).</li>
+</ul>
 <h4>Selectors:</h4>
 <ul>
 <li><code>--id [id1, id2]</code>
@@ -6713,7 +7059,7 @@ Filter by action ids (use '*' to apply to all actions).</li>
 <li><code>--name [name1, name2]</code>
 Filter by action names.</li>
 <li><code>--action-type [type]</code>
-Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playSpeakerAudioClip).</li>
+Filter by action types (supported values: immix, sentinel, notification, webhook, zapier, outputPort, smsMmsNotification, ebus, playAudioClip).</li>
 </ul>
 <h4>EXAMPLES</h4>
 <pre><code class="language-bash"># Rename an action by id
@@ -6728,13 +7074,29 @@ brivo video action set status --disable --id '76e44752-cc39-4e9f-b65c-9313b961a8
 # Set url for all immix actions
 brivo video action set url 'https://new-url.com' --action-type 'immix'
 
-# Set user ids for a notification action, and export to CSV
-brivo video action set user-id 'ca08f135,ca08f246' --name 'My Notification' --csv --header
+# Set user ids for a notification action and export to CSV
+brivo video action set user --user-id 'ca08f135,ca08f246' --name 'My Notification' --csv --header
 
 # Disable all actions
 brivo video action set status --disable --id '*'
+
+# Change the audio clip of a playAudioClip action by audio clip name
+brivo video action set audio --audio-name 'door chime' --name 'play clip test'
+
+# Change the audio clip of a playAudioClip action by audio clip id
+brivo video action set audio --audio-id 'ab12cd34' --name 'play clip test'
+
+# Replace the cameras a playAudioClip action plays on
+brivo video action set camera --camera-esn '1001abcd,1002abcd' --name 'play clip test'
+
+# Replace the speakers a playAudioClip action plays on
+brivo video action set speaker --speaker-name 'Front Door Speaker' --name 'play clip test'
+
+# Play the audio on the devices targeted by the triggering rule
+brivo video action set include-devices-from-rule --enable --name 'play clip test'
 </code></pre>
 <h4>Output</h4>
+<p>When running an <code>action set</code> command with <code>--csv</code> and <code>--header</code>, the output will be in CSV format and is suitable for scripting and automation.</p>
 <p><strong>Successful Output Example:</strong></p>
 <pre><code class="language-csv">Updated action for 1/1 action
 
@@ -6747,12 +7109,21 @@ brivo video action set status --disable --id '*'
 &quot;Action Id&quot;,&quot;Action Name&quot;,&quot;Is Successful&quot;,&quot;Error Reason&quot;
 &quot;76e44752-cc39-4e9f-b65c-9313b961a896&quot;,&quot;zapier update&quot;,&quot;no&quot;,&quot;the resource was not found (response status: 404)&quot;
 </code></pre>
+<p><strong>Scripting/AI Usage Notes:</strong></p>
+<ul>
+<li>The first line indicates how many actions were updated successfully.</li>
+<li>The CSV output can be parsed to check the <code>&quot;Is Successful&quot;</code> column for <code>&quot;yes&quot;</code> or <code>&quot;no&quot;</code>.</li>
+<li>If an error occurs, the <code>&quot;Error Reason&quot;</code> column will contain the error message.</li>
+<li>This format is ideal for automation: scripts can check for <code>&quot;yes&quot;</code>/<code>&quot;no&quot;</code> and handle errors accordingly.</li>
+</ul>
 <h4>NOTES:</h4>
 <ul>
-<li>Each <code>action set</code> command updates exactly one setting. To change multiple settings, run the command once per setting.</li>
-<li><code>--id</code> and <code>--name</code> accept comma-separated values to update multiple actions at once.</li>
 <li>Use <code>--id '*'</code> to apply a setting to all actions. This cannot be combined with other selectors.</li>
-<li>If a matched action's type does not support the setting being changed (see the <code>supported by</code> list for each parameter), that action is reported as failed in the output instead of stopping the whole batch.</li>
+<li><code>action set audio</code>: <code>--audio-id</code> and <code>--audio-name</code> options are mutually exclusive.</li>
+<li><code>action set camera</code>, <code>action set speaker</code> and <code>action set user</code>: both options can be used together. <code>camera</code> and <code>speaker</code> replace only their own devices; the audio clip and the other device kind are preserved.</li>
+<li><code>action set include-device-from-event</code> and <code>action set include-devices-from-rule</code> are mutually exclusive: enabling one turns the other off.</li>
+<li>Cameras given with <code>--camera-esn</code> or <code>--camera-name</code> must exist and be paired with a speaker; otherwise that action is reported as failed.</li>
+<li>If an action's type does not support the setting (see the <code>supported by</code> list for each parameter), that action is reported as failed in the output.</li>
 </ul>
 <hr>
 <h1>audioclip - Manage Audio Clips</h1>
@@ -6763,6 +7134,9 @@ brivo video action set status --disable --id '*'
 </code></pre>
 <h2>DESCRIPTION</h2>
 <p>The <code>audioclip</code> command allows you to manage audio clips for the account. Audio clips are <code>.mp3</code> files that can be played through speakers via actions.</p>
+<blockquote>
+<p>To download an audio clip file, use <a href="#audioclip"><code>brivo video download audioclip</code></a>.</p>
+</blockquote>
 <h2>COMMANDS</h2>
 <h3>list</h3>
 <h4>Usage:</h4>
@@ -7459,7 +7833,7 @@ Specify name of the site to delete.</li>
 <pre><code>brivo video download [COMMAND] [OPTIONS]
 </code></pre>
 <h2>DESCRIPTION</h2>
-<p>The <code>download</code> command allows you to export, list, get and delete video downloads, and get previews.</p>
+<p>The <code>download</code> command allows you to export, list, get and delete video downloads, get previews, and download audio clips.</p>
 <h4>Usage:</h4>
 <pre><code>brivo video download [command] [options]
 </code></pre>
@@ -7604,6 +7978,85 @@ Filter by camera status.</li>
 <li><code>-t, --tag [tag1, tag2]</code>
 Filter by tags.</li>
 </ul>
+<hr>
+<h3>audioclip</h3>
+<p>Download an audio clip.</p>
+<h4>Usage:</h4>
+<pre><code>brivo video download audioclip [options] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>--directory [directory]</code>
+Specify output directory.</li>
+<li><code>-f, --file-name [file-name]</code>
+Specify override output file name. If the provided extension does not match the format returned by the server, it is replaced automatically.</li>
+<li><code>--id [id]</code>
+Specify id of the audio clip to download. (required if <code>--name</code> is not provided)</li>
+<li><code>--name [name]</code>
+Specify name of the audio clip to download. (required if <code>--id</code> is not provided)</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--call-time</code>
+Display API response time.</li>
+<li><code>-d, --debug</code>
+Display detailed debug output.</li>
+<li><code>-h, --help</code>
+Display help.</li>
+<li><code>--prompt</code>
+Display user confirmation prompts.</li>
+<li><code>--time</code>
+Display time taken to execute the command.</li>
+</ul>
+<h4>Output</h4>
+<p><strong>Successful Output Example:</strong></p>
+<pre><code class="language-text">downloading audio clip |========================================| 100% | 31.32 KB/31.32 KB
+audio clip downloaded successfully: sample.mp3
+</code></pre>
+<p><strong>Error Output Example:</strong></p>
+<pre><code class="language-text">error: unable to download audio clip: the resource was not found (status: 404)
+</code></pre>
+<hr>
+<h3>archive</h3>
+<p>Download an archive.</p>
+<h4>Usage:</h4>
+<pre><code>brivo video download archive [options] [general options]
+</code></pre>
+<h4>Options:</h4>
+<ul>
+<li><code>--output-directory [output-directory]</code>
+Specify the local directory to save the download (default: current directory).</li>
+<li><code>--id [archive-id]</code>
+Specify the id of the archive to be downloaded. (required if <code>--name</code> is not provided)</li>
+<li><code>--name [archive-name]</code>
+Specify the name of the archive to be downloaded. (required if <code>--id</code> is not provided)</li>
+<li><code>--archive-directory [archive-directory]</code>
+Filter by parent directory in the archive when searching by name.</li>
+<li><code>-f, --file-name [file-name]</code>
+Specify override output file name.</li>
+</ul>
+<h4>General Options:</h4>
+<ul>
+<li><code>--call-time</code>
+Display API response time.</li>
+<li><code>-d, --debug</code>
+Display detailed debug output.</li>
+<li><code>-h, --help</code>
+Display help.</li>
+<li><code>--prompt</code>
+Display user confirmation prompts.</li>
+<li><code>--time</code>
+Display time taken to execute the command.</li>
+</ul>
+<h4>Output</h4>
+<p><strong>Successful Output Example:</strong></p>
+<pre><code class="language-text">downloading archive |========================================| 100% | 31.32 MB/31.32 MB
+archive downloaded successfully: sample.mp3
+</code></pre>
+<p><strong>Error Output Example:</strong></p>
+<pre><code class="language-text">error: unable to download archive file: File write error: EACCES: permission denied, open '/Sample.zip'
+</code></pre>
+<hr>
 <h2>EXAMPLES</h2>
 <ul>
 <li>To list all videos available for download:</li>
@@ -7639,6 +8092,46 @@ Filter by tags.</li>
 <li>To delete a video by ID:</li>
 </ul>
 <pre><code class="language-bash">brivo video download video delete video123
+</code></pre>
+<ul>
+<li>To download an audio clip by ID:</li>
+</ul>
+<pre><code class="language-bash">brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001
+</code></pre>
+<ul>
+<li>To download an audio clip by name:</li>
+</ul>
+<pre><code class="language-bash">brivo video download audioclip --name &quot;Access Denied&quot;
+</code></pre>
+<ul>
+<li>To download an audio clip to a specific directory:</li>
+</ul>
+<pre><code class="language-bash">brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001 --directory /path/to/save
+</code></pre>
+<ul>
+<li>To download an audio clip with a custom file name:</li>
+</ul>
+<pre><code class="language-bash">brivo video download audioclip --id 550e8400-e29b-41d4-a716-446655440001 -f &quot;my-clip.mp3&quot;
+</code></pre>
+<ul>
+<li>To download an archive by id:</li>
+</ul>
+<pre><code class="language-bash">brivo video download archive --id 550e8400-e29b-41d4-a716-446655440001 --output-directory &quot;/path/to/save&quot;
+</code></pre>
+<ul>
+<li>To download an archive by name:</li>
+</ul>
+<pre><code class="language-bash">brivo video download archive --name &quot;Sample File&quot; --output-directory &quot;/path/to/save&quot;
+</code></pre>
+<ul>
+<li>To download a file inside a specific folder:</li>
+</ul>
+<pre><code class="language-bash">brivo video download archive --name &quot;video.mp4&quot; --archive-directory &quot;/bundle SFC 2026-05-20&quot; --output-directory &quot;/path/to/save&quot;
+</code></pre>
+<ul>
+<li>To download an archive with a custom file name:</li>
+</ul>
+<pre><code class="language-bash">brivo video download archive --id 550e8400-e29b-41d4-a716-446655440001 --output-directory &quot;/path/to/save&quot; -f &quot;my-clip.mp3&quot;
 </code></pre>
 <hr>
 <h1>job - Manage Jobs</h1>
@@ -7750,7 +8243,7 @@ ID of the job to delete.</li>
 <h3>previewrecordingstatus</h3>
 <p>Get the status of preview recording.</p>
 <h4>Usage:</h4>
-<pre><code>brivo camera previewrecordingstatus [options] [general options]
+<pre><code>brivo video camera previewrecordingstatus [options] [general options]
 </code></pre>
 <h4>Required Options:</h4>
 <ul>
@@ -7782,7 +8275,7 @@ Display column headers in the result.</li>
 <ul>
 <li>To check the status of a preview recording:</li>
 </ul>
-<pre><code class="language-bash">brivo camera previewrecordingstatus --esn 1005f355 --start-time  2024-11-17T09:20:54.619+00:00 --end-time  2024-11-18T09:20:54.619+00:00 --debug
+<pre><code class="language-bash">brivo video camera previewrecordingstatus --esn 1005f355 --start-time  2024-11-17T09:20:54.619+00:00 --end-time  2024-11-18T09:20:54.619+00:00 --debug
 </code></pre>
 <hr>
 <h1>vsp - Manage Vehicle Surveillance Package (VSP) Events, Alerts, and Visits</h1>
@@ -8977,6 +9470,8 @@ Display column headers in the result.</li>
 Specify the video duration for analysis (default: 10s).</li>
 <li><code>-s, --start-time [start time]</code>
 Specify the start timestamp for analysis.</li>
+<li><code>--type [type]</code>
+Specify the video URL type to test (supported values: hls, mp4) (default: hls).</li>
 </ul>
 <h4>Selectors:</h4>
 <ul>
@@ -9011,7 +9506,9 @@ Filter by tags.</li>
 <li>Time range too short - The provided time range is too small to generate valid timestamps for fetching video assets.</li>
 <li>Video URL not available for device ID - The system could not retrieve a valid video stream URL for the specified device/camera ID.</li>
 <li>No video available for the specified duration - No recorded video exists for the requested time range.</li>
+<li>No videos available with the specified duration - Videos exist in the time range but none are longer than the requested <code>--length</code>.</li>
 <li>Video failed to load within the estimated time (in seconds) - The video stream did not load within the configured timeout period.</li>
+<li>Measurement exceeded max total duration - The ffmpeg stream did not finish within the configured watchdog window; usually indicates a stalled or very slow network path.</li>
 </ul>
 </li>
 </ul>
@@ -9030,6 +9527,11 @@ Filter by tags.</li>
 <li>To test history video performance of all the cameras in a specific site:</li>
 </ul>
 <pre><code class="language-bash">brivo video perftest historic --site &quot;site1&quot;
+</code></pre>
+<ul>
+<li>To test MP4 download performance for a specific camera:</li>
+</ul>
+<pre><code class="language-bash">brivo video perftest historic --esn &quot;10101462&quot; --type mp4
 </code></pre>
 <h2>Example</h2>
 <ul>
@@ -9488,7 +9990,7 @@ Display details in CSV format in google sheet.</li>
 <li><code>--header</code>
 Display column headers in the result.</li>
 <li><code>-l, --long</code>
-Display details of users, including id, suspended status, phone numbers and group ids.</li>
+Display details of users, including id, suspended status, phone numbers, group ids and custom fields.</li>
 </ul>
 <h4>Selectors:</h4>
 <ul>
@@ -9511,14 +10013,14 @@ Filter by last name.</li>
 &quot;Kavya&quot;,&quot;-&quot;,&quot;KS&quot;,&quot;-&quot;,&quot;-&quot;
 </code></pre>
 <ul>
-<li>To list all users with full details:</li>
+<li>To list all users with full details, including custom fields:</li>
 </ul>
 <pre><code class="language-bash">brivo a user list --long --header --csv
 </code></pre>
 <h4>Output</h4>
-<pre><code class="language-csv">&quot;first name&quot;,&quot;middle name&quot;,&quot;last name&quot;,&quot;emails&quot;,&quot;groups&quot;,&quot;id&quot;,&quot;is suspended&quot;,&quot;phone numbers&quot;,&quot;group id&quot;
-&quot;John&quot;,&quot;-&quot;,&quot;Doe&quot;,&quot;work: user@example.com&quot;,&quot;Staff&quot;,&quot;4831201&quot;,&quot;no&quot;,&quot;work: 5551234567&quot;,&quot;1001&quot;
-&quot;Kavya&quot;,&quot;-&quot;,&quot;KS&quot;,&quot;-&quot;,&quot;-&quot;,&quot;4831202&quot;,&quot;yes&quot;,&quot;-&quot;,&quot;-&quot;
+<pre><code class="language-csv">&quot;first name&quot;,&quot;middle name&quot;,&quot;last name&quot;,&quot;emails&quot;,&quot;groups&quot;,&quot;id&quot;,&quot;is suspended&quot;,&quot;phone numbers&quot;,&quot;group id&quot;,&quot;Department&quot;,&quot;Employee Code&quot;
+&quot;John&quot;,&quot;-&quot;,&quot;Doe&quot;,&quot;work: user@example.com&quot;,&quot;Staff&quot;,&quot;4831201&quot;,&quot;no&quot;,&quot;work: 5551234567&quot;,&quot;1001&quot;,&quot;Security&quot;,&quot;E-1042&quot;
+&quot;Kavya&quot;,&quot;-&quot;,&quot;KS&quot;,&quot;-&quot;,&quot;-&quot;,&quot;4831202&quot;,&quot;yes&quot;,&quot;-&quot;,&quot;-&quot;,&quot;-&quot;,&quot;-&quot;
 </code></pre>
 <ul>
 <li>To search users by first name:</li>
@@ -9535,6 +10037,13 @@ Filter by last name.</li>
 </ul>
 <pre><code class="language-bash">brivo a user list --csv -f access-users.csv
 </code></pre>
+<h3>Note:</h3>
+<ul>
+<li>Custom fields are displayed only when <code>--long</code> is used.</li>
+<li>Each unique custom field appears as a separate column.</li>
+<li>Missing custom field values are displayed as <code>-</code></li>
+</ul>
+<hr>
 <h3>set</h3>
 <p>Update user details.</p>
 <h4>DESCRIPTION</h4>
@@ -9572,6 +10081,8 @@ Set the other phone numbers.</li>
 Assign to group by id.</li>
 <li><code>group-name &lt;group-name&gt;</code>
 Assign to group by name.</li>
+<li><code>custom-field &lt;value&gt;</code>
+Update a custom field value by field id or name.</li>
 </ul>
 <h4>Common Options:</h4>
 <ul>
@@ -9613,6 +10124,12 @@ brivo a user set mobile-phone '5551234567' --id 4831201
 
 # Replace a user's groups with just &quot;Admin&quot;
 brivo a user set group-name 'Admin' --id 4831201
+
+# Update a custom field by field id
+brivo a user set custom-field '2345' --field-id 925426 --id 83236832
+
+# Update a custom field by field name
+brivo a user set custom-field '2345' --field-name 'Employee ID' --id 83236832
 </code></pre>
 <h4>Output</h4>
 <p><strong>Successful Output Example:</strong></p>
@@ -9628,6 +10145,7 @@ brivo a user set group-name 'Admin' --id 4831201
 <li>Email/phone parameters (<code>work-email</code>, <code>home-email</code>, <code>mobile-email</code>, <code>other-email</code>, <code>work-phone</code>,
 <code>home-phone</code>, <code>mobile-phone</code>, <code>other-phone</code>) replace only the addresses/numbers of that specific type - other types (e.g. setting <code>home-email</code> doesn't affect <code>work-email</code>) are left untouched. Each parameter accepts a comma-separated list to set multiple addresses/numbers of that type at once.</li>
 <li><code>group-id</code>/<code>group-name</code> replace group membership: the user ends up in exactly the specified group(s), and any existing group memberships not specified are removed.</li>
+<li><code>custom-field</code> requires either <code>--field-id</code> or <code>--field-name</code> to identify which custom field to update.</li>
 <li><code>--id '*'</code> cannot be combined with <code>--first-name</code> or <code>--last-name</code>.</li>
 </ul>
 <hr>
